@@ -1,0 +1,2058 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Levantamiento Técnico</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Leaflet CSS (mapa) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts - Tipografía técnica -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;600;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #1a1a1a;
+            --secondary-color: #2d2d2d;
+            --accent-color: #4a4a4a;
+            --success-color: #2e7d32;
+            --info-color: #1976d2;
+            --warning-color: #f57c00;
+            --light-bg: #f5f5f5;
+            --dark-text: #212121;
+            --medium-text: #424242;
+            --light-text: #757575;
+            --border-color: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            min-height: 100vh;
+            color: var(--dark-text);
+            line-height: 1.6;
+        }
+
+        .main-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            background: #ffffff;
+            padding: 2.5rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .main-title {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 2.8rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--medium-text);
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        .modules-container {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            max-width: 1200px;
+            width: 100%;
+            flex-wrap: nowrap;
+        }
+
+        .module-card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 2px 12px var(--shadow-color);
+            transition: all 0.2s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .module-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px var(--shadow-color);
+            border-color: var(--accent-color);
+        }
+
+        .module-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: block;
+            opacity: 0.7;
+        }
+
+        .module-card:nth-child(1) .module-icon {
+            color: var(--success-color);
+        }
+
+        .module-card:nth-child(2) .module-icon {
+            color: var(--info-color);
+        }
+
+        .module-card:nth-child(3) .module-icon {
+            color: var(--warning-color);
+        }
+
+        .projects-table-wrap {
+            max-height: 60vh;
+            overflow: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        .module-title {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .module-description {
+            color: var(--medium-text);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+
+        .module-btn {
+            background: var(--primary-color);
+            color: white;
+            border: 2px solid var(--primary-color);
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            width: 100%;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .module-btn:hover {
+            background: transparent;
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .module-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Estilos para el modal de construcción */
+        .construction-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .construction-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .construction-content {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .construction-modal.show .construction-content {
+            transform: scale(1);
+        }
+
+        .construction-icon {
+            font-size: 3rem;
+            color: var(--warning-color);
+            margin-bottom: 1rem;
+        }
+
+        .construction-title {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .construction-message {
+            color: var(--medium-text);
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+
+        .construction-btn {
+            background: var(--primary-color);
+            color: white;
+            border: 2px solid var(--primary-color);
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            font-family: 'Roboto Mono', monospace;
+            cursor: pointer;
+        }
+
+        .construction-btn:hover {
+            background: transparent;
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* Modal Proyecto Nuevo (reutiliza estilos del modal de construcción) */
+        .project-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .project-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .project-content {
+            background: #ffffff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            max-width: 720px;
+            width: 94%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: scale(0.96);
+            transition: transform 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .project-modal.show .project-content {
+            transform: scale(1);
+        }
+
+        .project-title {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .project-form .form-label {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .project-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: .75rem;
+            margin-top: 1rem;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 0.6rem 1rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .btn-clear {
+            background: transparent;
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+            padding: 0.6rem 1rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            background: var(--success-color);
+            color: white;
+            border: 2px solid var(--success-color);
+            padding: 0.6rem 1rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .alert-inline {
+            display: none;
+        }
+
+        .alert-inline.show {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .modules-container {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            
+            .module-card {
+                min-width: 250px;
+                flex: 1 1 calc(50% - 0.5rem);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.2rem;
+            }
+            
+            .header-section {
+                padding: 2rem 1.5rem;
+                margin-bottom: 2rem;
+            }
+            
+            .modules-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .module-card {
+                padding: 1.5rem;
+                min-width: auto;
+                flex: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 0.95rem;
+            }
+            
+            .module-card {
+                padding: 1.2rem;
+            }
+        }
+
+        /* Fotos */
+        .photos-grid .photo-item {
+            position: relative;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            background: #fafafa;
+        }
+        .photos-grid .photo-item img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            aspect-ratio: 1 / 1;
+        }
+        .photos-grid .photo-item .photo-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,.5);
+            color: #fff;
+            display: flex;
+            gap: .25rem;
+            padding: .25rem;
+            justify-content: center;
+        }
+        .photos-grid .photo-item .photo-actions button {
+            border: none;
+            background: rgba(255,255,255,.15);
+            color: #fff;
+            border-radius: 4px;
+            padding: .2rem .4rem;
+            font-size: .75rem;
+        }
+
+        /* Mapa de medidas */
+        #measureMap.map-container {
+            width: 100%;
+            height: 360px;
+        }
+        .coord-row .btn {
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container" id="mainAppContent">
+        <!-- Header Section -->
+        <div class="header-section">
+            <h1 class="main-title">Levantamiento Técnico</h1>
+            <p class="subtitle">Sistema integral para la gestión de proyectos técnicos, mediciones y documentación fotográfica</p>
+        </div>
+
+        <!-- Modules Section -->
+        <div class="modules-container">
+            <!-- Módulo 1: Proyecto Nuevo -->
+            <div class="module-card" id="proyecto-nuevo">
+                <i class="fas fa-folder-plus module-icon"></i>
+                <h3 class="module-title">Proyecto Nuevo</h3>
+                <p class="module-description">
+                    Crear y configurar nuevos proyectos técnicos con toda la información necesaria para el levantamiento.
+                </p>
+                <button class="module-btn" onclick="openNewProjectModal()">
+                    <i class="fas fa-arrow-right me-2"></i>
+                    Crear Proyecto
+                </button>
+            </div>
+
+            <!-- Módulo 2: Toma de Medidas -->
+            <div class="module-card">
+                <i class="fas fa-ruler module-icon"></i>
+                <h3 class="module-title">Toma de Medidas</h3>
+                <p class="module-description">
+                    Registrar y gestionar todas las mediciones técnicas del proyecto con precisión y detalle.
+                </p>
+                <button class="module-btn" onclick="openMeasuresModal()">
+                    <i class="fas fa-arrow-right me-2"></i>
+                    Registrar Medidas
+                </button>
+            </div>
+
+            <!-- Módulo 3: Toma de Fotografías -->
+            <div class="module-card">
+                <i class="fas fa-image module-icon"></i>
+                <h3 class="module-title">Toma de Fotografías</h3>
+                <p class="module-description">
+                    Capturar y organizar fotografías técnicas para documentar cada aspecto del proyecto.
+                </p>
+                <button class="module-btn" onclick="openPhotosModal()">
+                    <i class="fas fa-arrow-right me-2"></i>
+                    Capturar Fotos
+                </button>
+            </div>
+
+            <!-- Módulo 4: Proyectos guardados -->
+            <div class="module-card">
+                <i class="fas fa-list module-icon"></i>
+                <h3 class="module-title">Proyectos</h3>
+                <p class="module-description">
+                    Ver el listado de proyectos almacenados en este dispositivo.
+                </p>
+                <button class="module-btn" onclick="openProjectsModal()">
+                    <i class="fas fa-arrow-right me-2"></i>
+                    Ver Proyectos
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Construcción -->
+    <div id="constructionModal" class="construction-modal">
+        <div class="construction-content">
+            <i class="fas fa-tools construction-icon"></i>
+            <h3 class="construction-title">Módulo en Construcción</h3>
+            <p class="construction-message" id="constructionMessage">
+                Este módulo está siendo desarrollado y estará disponible próximamente.
+            </p>
+            <button class="construction-btn" onclick="closeConstructionModal()">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Proyecto Nuevo -->
+    <div id="newProjectModal" class="project-modal" aria-modal="true" role="dialog" aria-labelledby="newProjectTitle">
+        <div class="project-content">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="project-title" id="newProjectTitle">
+                    <i class="fas fa-folder-plus"></i>
+                    Crear Proyecto Nuevo
+                </h3>
+                <button class="btn btn-sm btn-light" aria-label="Cerrar" onclick="closeNewProjectModal()">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="projectAlert" class="alert alert-success alert-inline" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                Proyecto guardado correctamente.
+            </div>
+
+            <form id="newProjectForm" class="project-form" novalidate>
+                <div class="row g-3">
+                    <!-- 1. Nombre del proyecto -->
+                    <div class="col-md-12">
+                        <label for="nombre" class="form-label">Nombre del proyecto *</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                        <div class="invalid-feedback">Este campo es obligatorio.</div>
+                    </div>
+
+                    <!-- 2. Dirección del proyecto -->
+                    <div class="col-md-12">
+                        <label for="direccion" class="form-label">Dirección del proyecto *</label>
+                        <input type="text" class="form-control" id="direccion" name="direccion" placeholder="Calle, número, zona, ciudad" required>
+                        <div class="invalid-feedback">Este campo es obligatorio.</div>
+                    </div>
+
+                    <!-- 2.1 Departamento (Guatemala) -->
+                    <div class="col-md-6">
+                        <label for="departamento" class="form-label">Departamento *</label>
+                        <select id="departamento" name="departamento" class="form-select" required>
+                            <option value="">Selecciona…</option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona un departamento.</div>
+                    </div>
+
+                    <!-- 2.2 Municipio (dependiente del departamento) -->
+                    <div class="col-md-6">
+                        <label for="municipio" class="form-label">Municipio *</label>
+                        <select id="municipio" name="municipio" class="form-select" disabled required>
+                            <option value="">Selecciona un departamento primero…</option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona un municipio.</div>
+                    </div>
+
+                    <!-- 3. Referencias de ubicación -->
+                    <div class="col-md-12">
+                        <label for="referencias" class="form-label">Referencias de ubicación *</label>
+                        <textarea id="referencias" name="referencias" class="form-control" rows="2" placeholder="Puntos de referencia, indicaciones, coordenadas" required></textarea>
+                        <div class="invalid-feedback">Este campo es obligatorio.</div>
+                    </div>
+
+                    <!-- 4. Hora de inicio -->
+                    <div class="col-md-6">
+                        <label for="hora" class="form-label">Hora de inicio *</label>
+                        <input type="time" class="form-control" id="hora" name="hora" required>
+                        <div class="invalid-feedback">Este campo es obligatorio.</div>
+                    </div>
+
+                    <!-- 5. Fecha de inicio -->
+                    <div class="col-md-6">
+                        <label for="fecha" class="form-label">Fecha de inicio *</label>
+                        <input type="date" class="form-control" id="fecha" name="fecha" required>
+                        <div class="invalid-feedback">Este campo es obligatorio.</div>
+                    </div>
+
+                    <!-- 6. Encargado de hacer levantamiento -->
+                    <div class="col-md-12">
+                        <label for="encargado" class="form-label">Encargado de hacer levantamiento *</label>
+                        <select id="encargado" name="encargado" class="form-select" required>
+                            <option value="">Selecciona…</option>
+                            <option value="Candida Ines Membreño Peruch">Candida Ines Membreño Peruch</option>
+                            <option value="Cristofer Amilcar Morales Castro">Cristofer Amilcar Morales Castro</option>
+                            <option value="Cristopher Arnaldo Cordova Bor">Cristopher Arnaldo Cordova Bor</option>
+                            <option value="Erwin Steve Moreira Monterroso">Erwin Steve Moreira Monterroso</option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona un encargado.</div>
+                    </div>
+                </div>
+
+                <div class="project-actions">
+                    <button type="button" class="btn-clear" onclick="clearNewProjectForm()">
+                        <i class="fas fa-eraser me-1"></i> Limpiar
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="closeNewProjectModal()">Cancelar</button>
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-floppy-disk me-1"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Listado de Proyectos -->
+    <div id="projectsModal" class="project-modal" aria-modal="true" role="dialog" aria-labelledby="projectsTitle">
+        <div class="project-content">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="project-title" id="projectsTitle">
+                    <i class="fas fa-list"></i>
+                    Listado de Proyectos
+                </h3>
+                <div class="d-flex gap-2">
+                    <button id="btnExportProjectPDF" class="btn btn-sm btn-primary" onclick="exportSelectedProjectPDF()" disabled title="Exportar proyecto a PDF">
+                        <i class="fas fa-file-pdf"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="reloadProjectsList()" title="Actualizar">
+                        <i class="fas fa-rotate"></i>
+                    </button>
+                    <button class="btn btn-sm btn-light" aria-label="Cerrar" onclick="closeProjectsModal()">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="projectsEmpty" class="alert alert-info d-none" role="alert">
+                <i class="fas fa-circle-info me-2"></i>
+                No hay proyectos guardados todavía. Crea uno desde “Proyecto Nuevo”.
+            </div>
+
+            <div class="mb-2 d-flex justify-content-between align-items-center">
+                <small class="text-muted">Total: <span id="projectsCount">0</span></small>
+                <div class="input-group input-group-sm" style="max-width: 300px;">
+                    <span class="input-group-text"><i class="fas fa-magnifying-glass"></i></span>
+                    <input id="projectsSearch" type="text" class="form-control" placeholder="Buscar…" oninput="filterProjects()">
+                </div>
+            </div>
+
+            <div class="projects-table-wrap">
+                <table class="table table-striped table-sm mb-0" id="projectsTable">
+                    <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Dirección</th>
+                            <th>Departamento</th>
+                            <th>Municipio</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Encargado</th>
+                            <th>ID</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Toma de Fotografías -->
+    <div id="photosModal" class="project-modal" aria-modal="true" role="dialog" aria-labelledby="photosTitle">
+        <div class="project-content">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="project-title" id="photosTitle">
+                    <i class="fas fa-camera"></i>
+                    Toma de Fotografías
+                </h3>
+                <button class="btn btn-sm btn-light" aria-label="Cerrar" onclick="closePhotosModal()">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="photosAlert" class="alert alert-danger alert-inline" role="alert" aria-live="assertive"></div>
+
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <div class="photo-preview rounded border" style="background:#000; position:relative; overflow:hidden; aspect-ratio:16 / 9;">
+                        <video id="photoVideo" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
+                        <canvas id="photoCanvas" style="display:none;"></canvas>
+                    </div>
+                    <div class="d-flex gap-2 mt-2">
+                        <button id="btnStartCamera" class="btn btn-dark btn-sm" type="button" onclick="startCameraFromUI()">
+                            <i class="fas fa-video me-1"></i> Iniciar cámara
+                        </button>
+                        <button id="btnCapture" class="btn btn-primary btn-sm" type="button" onclick="capturePhoto()" disabled>
+                            <i class="fas fa-camera me-1"></i> Capturar
+                        </button>
+                        <button id="btnStopCamera" class="btn btn-outline-secondary btn-sm" type="button" onclick="stopCamera()" disabled>
+                            <i class="fas fa-stop me-1"></i> Detener
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="mb-2">
+                        <label class="form-label">Proyecto (opcional)</label>
+                        <select id="photoProjectSelect" class="form-select form-select-sm">
+                            <option value="">Sin asociar</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Cámara</label>
+                        <select id="cameraSelect" class="form-select form-select-sm" onchange="switchCamera(this.value)" disabled>
+                            <option value="">Detectando…</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Preferencia de cámara</label>
+                        <select id="facingSelect" class="form-select form-select-sm">
+                            <option value="auto">Automática</option>
+                            <option value="environment" selected>Trasera</option>
+                            <option value="user">Frontal</option>
+                        </select>
+                        <small class="text-muted">Si tu móvil abre la frontal, elige “Trasera”.</small>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Resolución</label>
+                        <select id="resolutionSelect" class="form-select form-select-sm">
+                            <option value="1280x720" selected>1280 x 720 (HD)</option>
+                            <option value="640x480">640 x 480 (VGA)</option>
+                            <option value="1920x1080">1920 x 1080 (Full HD)</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label for="qualityRange" class="form-label">Calidad JPEG</label>
+                        <input id="qualityRange" type="range" class="form-range" min="0.5" max="0.95" step="0.05" value="0.85">
+                        <div class="small text-muted">Menor calidad = archivo más liviano</div>
+                    </div>
+                    <div id="lastPhotoActions" class="d-grid gap-2 d-none">
+                        <button id="btnDownloadLast" class="btn btn-success btn-sm" type="button">
+                            <i class="fas fa-download me-1"></i> Descargar última foto
+                        </button>
+                        <button id="btnClearGallery" class="btn btn-outline-danger btn-sm" type="button" onclick="clearSessionGallery()">
+                            <i class="fas fa-trash me-1"></i> Limpiar galería (sesión)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-3">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="project-title" style="font-size:1rem; text-transform:none;">Galería (sesión)</div>
+                    <small class="text-muted">Total: <span id="photosCount">0</span></small>
+                </div>
+                <div id="photosGallery" class="photos-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap:.75rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Registrar Medidas -->
+    <div id="measuresModal" class="project-modal" aria-modal="true" role="dialog" aria-labelledby="measuresTitle">
+        <div class="project-content">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="project-title" id="measuresTitle">
+                    <i class="fas fa-ruler"></i>
+                    Registrar Medidas
+                </h3>
+                <button class="btn btn-sm btn-light" aria-label="Cerrar" onclick="closeMeasuresModal()">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="measureAlert" class="alert alert-danger alert-inline" role="alert" aria-live="assertive"></div>
+
+            <form id="measureForm" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <label class="form-label">Proyecto</label>
+                        <select id="measureProjectSelect" class="form-select" required>
+                            <option value="">Selecciona…</option>
+                        </select>
+                        <div class="invalid-feedback">Selecciona un proyecto.</div>
+                    </div>
+                    <div class="col-md-5 d-flex align-items-end justify-content-end gap-2">
+                        <button id="btnAddPoint" type="button" class="btn btn-dark btn-sm" onclick="addCoordRow()">
+                            <i class="fas fa-plus"></i> Agregar punto
+                        </button>
+                        <span class="text-muted small">Hasta 10 puntos</span>
+                    </div>
+
+                    <div class="col-12">
+                        <div id="coordsContainer" class="coords-container"></div>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2">
+                        <button id="btnDrawPolygon" type="button" class="btn btn-primary btn-sm" onclick="drawPolygon()" disabled>
+                            <i class="fas fa-draw-polygon"></i> Dibujar polígono
+                        </button>
+                        <button id="btnClearMap" type="button" class="btn btn-outline-secondary btn-sm" onclick="clearMeasureMap()" disabled>
+                            <i class="fas fa-broom"></i> Limpiar mapa
+                        </button>
+                    </div>
+
+                    <div class="col-12">
+                        <div id="measureMap" class="map-container border rounded"></div>
+                    </div>
+                </div>
+
+                <div class="project-actions">
+                    <button type="button" class="btn-clear" onclick="clearMeasureForm()">
+                        <i class="fas fa-eraser me-1"></i> Limpiar
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="closeMeasuresModal()">Cancelar</button>
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-floppy-disk me-1"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Leaflet JS (mapa) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- jsPDF + autoTable para exportar a PDF -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    
+    <!-- JavaScript personalizado -->
+    <script>
+        function showConstructionModal(moduleName) {
+            const modal = document.getElementById('constructionModal');
+            const message = document.getElementById('constructionMessage');
+            
+            // Personalizar el mensaje según el módulo
+            message.textContent = `El módulo "${moduleName}" está siendo desarrollado y estará disponible próximamente.`;
+            
+            // Mostrar el modal
+            modal.classList.add('show');
+            
+            // Prevenir scroll del body
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeConstructionModal() {
+            const modal = document.getElementById('constructionModal');
+            
+            // Ocultar el modal
+            modal.classList.remove('show');
+            
+            // Restaurar scroll del body
+            document.body.style.overflow = 'auto';
+        }
+
+        // Cerrar modal al hacer clic fuera del contenido
+        document.getElementById('constructionModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeConstructionModal();
+            }
+        });
+
+        // Cerrar modal con tecla Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeConstructionModal();
+                closeNewProjectModal();
+                closeProjectsModal();
+                closePhotosModal();
+                closeMeasuresModal();
+            }
+        });
+
+        // ===== Proyecto Nuevo =====
+        function openNewProjectModal() {
+            const modal = document.getElementById('newProjectModal');
+            const form = document.getElementById('newProjectForm');
+            const alert = document.getElementById('projectAlert');
+
+            // Reset form y alertas
+            form.reset();
+            alert.classList.remove('show');
+            Array.from(form.elements).forEach(el => el.classList.remove('is-invalid', 'is-valid'));
+
+            // Prefijar fecha de hoy si está vacío
+            const fecha = form.querySelector('#fecha');
+            if (fecha && !fecha.value) {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                fecha.value = `${yyyy}-${mm}-${dd}`;
+            }
+
+            // Abrir modal
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+
+            // Preparar selects de Guatemala
+            ensureGuatemalaSelectors();
+        }
+
+        function closeNewProjectModal() {
+            const modal = document.getElementById('newProjectModal');
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        function clearNewProjectForm() {
+            const form = document.getElementById('newProjectForm');
+            const alert = document.getElementById('projectAlert');
+            if (!form) return;
+            form.reset();
+            // Limpiar estados de validación
+            Array.from(form.elements).forEach(el => el.classList && el.classList.remove('is-invalid', 'is-valid'));
+            // Reset selects de ubicación
+            const dpto = document.getElementById('departamento');
+            const mun = document.getElementById('municipio');
+            if (dpto) dpto.value = '';
+            if (mun) {
+                mun.innerHTML = '<option value="">Selecciona un departamento primero…</option>';
+                mun.disabled = true;
+            }
+            // Vaciar fecha y hora explícitamente
+            const fecha = form.querySelector('#fecha');
+            const hora = form.querySelector('#hora');
+            if (fecha) fecha.value = '';
+            if (hora) hora.value = '';
+            // Ocultar alertas
+            if (alert) alert.classList.remove('show');
+        }
+
+        // Validación simple
+        function validateProjectForm(form) {
+            let valid = true;
+            let firstInvalid = null;
+            const required = ['nombre','direccion','departamento','municipio','referencias','hora','fecha','encargado'];
+            required.forEach(id => {
+                const el = form.querySelector(`#${id}`);
+                if (!el) return;
+                const value = (el.value || '').trim();
+                const isEmpty = value === '';
+                if (isEmpty || el.disabled) {
+                    el.classList.add('is-invalid');
+                    el.classList.remove('is-valid');
+                    valid = false;
+                    if (!firstInvalid) firstInvalid = el;
+                } else {
+                    el.classList.remove('is-invalid');
+                    el.classList.add('is-valid');
+                }
+            });
+            if (!valid && firstInvalid) {
+                firstInvalid.focus({ preventScroll: false });
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return valid;
+        }
+
+        // Guardar en localStorage
+        function saveProjectToStorage(project) {
+            try {
+                const key = 'proyectos';
+                const current = JSON.parse(localStorage.getItem(key) || '[]');
+                current.push(project);
+                localStorage.setItem(key, JSON.stringify(current));
+                return true;
+            } catch (err) {
+                console.error('Error guardando proyecto:', err);
+                return false;
+            }
+        }
+
+        // Manejar envío del formulario
+        document.getElementById('newProjectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const alert = document.getElementById('projectAlert');
+
+            if (!validateProjectForm(form)) return;
+
+            const project = {
+                id: `PRJ-${Date.now()}`,
+                nombre: form.nombre.value.trim(),
+                direccion: (form.direccion?.value || '').trim(),
+                departamento: (form.departamento?.value || ''),
+                municipio: (form.municipio?.value || ''),
+                referencias: (form.referencias?.value || '').trim(),
+                horaInicio: form.hora.value,
+                fechaInicio: form.fecha.value,
+                encargado: (form.encargado?.value || '').trim(),
+                creadoEn: new Date().toISOString()
+            };
+
+            const ok = saveProjectToStorage(project);
+            if (ok) {
+                alert.innerHTML = `<i class="fas fa-check-circle me-2"></i> Proyecto "${project.nombre}" guardado (ID: ${project.id}).`;
+                alert.classList.add('show');
+                // Cerrar automáticamente después de 1.2s
+                setTimeout(() => {
+                    closeNewProjectModal();
+                }, 1200);
+            } else {
+                alert.classList.remove('alert-success');
+                alert.classList.add('alert-danger', 'show');
+                alert.innerHTML = `<i class="fas fa-triangle-exclamation me-2"></i> No se pudo guardar el proyecto. Reintenta.`;
+            }
+        });
+
+        // Cerrar modal Proyecto Nuevo al hacer clic fuera del contenido
+        document.getElementById('newProjectModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeNewProjectModal();
+            }
+        });
+
+        // Cerrar modal Proyectos al hacer clic fuera
+        document.getElementById('projectsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeProjectsModal();
+            }
+        });
+
+        // ===== Listado de Proyectos =====
+        function openProjectsModal() {
+            const modal = document.getElementById('projectsModal');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            reloadProjectsList();
+        }
+
+        function closeProjectsModal() {
+            const modal = document.getElementById('projectsModal');
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        function getStoredProjects() {
+            try {
+                return JSON.parse(localStorage.getItem('proyectos') || '[]');
+            } catch (e) {
+                console.error('Error leyendo proyectos:', e);
+                return [];
+            }
+        }
+
+        function reloadProjectsList() {
+            const list = getStoredProjects();
+            const tbody = document.querySelector('#projectsTable tbody');
+            const countEl = document.getElementById('projectsCount');
+            const emptyEl = document.getElementById('projectsEmpty');
+            const search = document.getElementById('projectsSearch');
+            if (search) search.value = '';
+
+            tbody.innerHTML = '';
+            countEl.textContent = list.length;
+            emptyEl.classList.toggle('d-none', list.length > 0);
+            // Reset selección
+            selectedProjectId = null;
+            const btnExport = document.getElementById('btnExportProjectPDF');
+            if (btnExport) btnExport.disabled = true;
+
+            const fmt = (s) => s && String(s).trim() !== '' ? s : '—';
+            const toDate = (iso) => {
+                if (!iso) return '—';
+                try { return iso; } catch { return iso; }
+            };
+            list.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.dataset.projectId = p.id;
+                tr.style.cursor = 'pointer';
+                tr.innerHTML = `
+                    <td>${fmt(p.nombre)}</td>
+                    <td>${fmt(p.direccion)}</td>
+                    <td>${fmt(p.departamento)}</td>
+                    <td>${fmt(p.municipio)}</td>
+                    <td>${fmt(toDate(p.fechaInicio))}</td>
+                    <td>${fmt(p.horaInicio)}</td>
+                    <td>${fmt(p.encargado)}</td>
+                    <td><small class="text-muted">${fmt(p.id)}</small></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            bindProjectsTableSelection();
+        }
+
+        let selectedProjectId = null;
+        function bindProjectsTableSelection() {
+            const tbody = document.querySelector('#projectsTable tbody');
+            const btnExport = document.getElementById('btnExportProjectPDF');
+            tbody.onclick = (e) => {
+                const tr = e.target.closest('tr');
+                if (!tr) return;
+                // Toggle selection
+                Array.from(tbody.querySelectorAll('tr')).forEach(r => r.classList.remove('table-active'));
+                tr.classList.add('table-active');
+                selectedProjectId = tr.dataset.projectId || null;
+                btnExport.disabled = !selectedProjectId;
+            };
+        }
+
+        function filterProjects() {
+            const q = (document.getElementById('projectsSearch').value || '').toLowerCase();
+            const rows = document.querySelectorAll('#projectsTable tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+        }
+
+        async function exportSelectedProjectPDF() {
+            if (!selectedProjectId) return;
+            const project = (getStoredProjects() || []).find(p => p.id === selectedProjectId);
+            if (!project) return;
+            const measurements = (getStoredMeasurements() || []).filter(m => m.projectId === selectedProjectId);
+            const coordsFlat = [];
+            measurements.forEach(m => (m.coords || []).forEach(c => coordsFlat.push({ mid: m.id, label: c.label, lat: c.lat, lon: c.lon })));
+            // Obtener fotos del proyecto desde IndexedDB (si existen)
+            const photos = await getPhotosByProject(selectedProjectId);
+
+            // Generar PDF
+            const { jsPDF } = window.jspdf || {};
+            if (!jsPDF) {
+                alert('No se pudo cargar jsPDF. Revisa tu conexión a internet.');
+                return;
+            }
+            const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+            const left = 40;
+            let y = 40;
+
+            // Título
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(16);
+            doc.text('Informe de Proyecto', left, y);
+            y += 10;
+            doc.setFontSize(10);
+            doc.setTextColor(120);
+            doc.text(`Generado: ${new Date().toLocaleString()}`, left, y);
+            doc.setTextColor(0);
+            y += 20;
+
+            // Datos del proyecto
+            doc.setFont('helvetica', 'bold');
+            doc.text('Datos del proyecto', left, y);
+            y += 14;
+            doc.setFont('helvetica', 'normal');
+            const lines = [
+                `Nombre: ${project.nombre || '—'}`,
+                `ID: ${project.id}`,
+                `Dirección: ${project.direccion || '—'}`,
+                `Departamento: ${project.departamento || '—'}  |  Municipio: ${project.municipio || '—'}`,
+                `Fecha de inicio: ${project.fechaInicio || '—'}  |  Hora: ${project.horaInicio || '—'}`,
+                `Encargado: ${project.encargado || '—'}`
+            ];
+            lines.forEach(line => { doc.text(line, left, y); y += 14; });
+            y += 6;
+
+            // Coordenadas (tabla)
+            doc.setFont('helvetica', 'bold');
+            doc.text('Coordenadas registradas', left, y);
+            y += 8;
+            if (coordsFlat.length === 0) {
+                y += 14;
+                doc.setFont('helvetica', 'italic');
+                doc.text('No hay coordenadas registradas para este proyecto.', left, y);
+                doc.setFont('helvetica', 'normal');
+                y += 10;
+            } else {
+                const body = coordsFlat.map(r => [r.mid, r.label, r.lat, r.lon]);
+                doc.autoTable({
+                    startY: y + 6,
+                    head: [['Medición', 'Punto', 'Latitud', 'Longitud']],
+                    body,
+                    styles: { fontSize: 9 },
+                    headStyles: { fillColor: [25, 118, 210] },
+                    margin: { left },
+                    tableWidth: 'wrap'
+                });
+                y = doc.lastAutoTable.finalY + 14;
+            }
+
+            // Fotos
+            doc.setFont('helvetica', 'bold');
+            doc.text('Fotografías', left, y);
+            y += 12;
+            if (!photos || photos.length === 0) {
+                doc.setFont('helvetica', 'italic');
+                doc.text('No hay fotografías persistidas para este proyecto.', left, y);
+            } else {
+                // Insertar hasta N fotos por página (p.ej., 6 por página, 3 columnas x 2 filas)
+                const perPage = 6;
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const colCount = 3;
+                const padding = 10;
+                const imgW = Math.floor((pageWidth - left*2 - padding*(colCount-1)) / colCount);
+                const imgH = Math.floor(imgW * 0.66);
+                let col = 0, row = 0;
+
+                const blobs = photos; // array de { blob, createdAt }
+                for (let i = 0; i < blobs.length; i++) {
+                    const p = blobs[i];
+                    // Convertir Blob a DataURL
+                    /* eslint-disable no-await-in-loop */
+                    const dataUrl = await blobToDataURL(p.blob);
+                    const x = left + col * (imgW + padding);
+                    const yImg = y + row * (imgH + 24);
+                    try { doc.addImage(dataUrl, 'JPEG', x, yImg, imgW, imgH); } catch {}
+                    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+                    doc.text((p.createdAt || '').slice(0,19).replace('T',' '), x, yImg + imgH + 12);
+                    col++;
+                    if (col >= colCount) { col = 0; row++; }
+                    if ((i+1) % perPage === 0 && i < blobs.length - 1) {
+                        doc.addPage();
+                        y = 40; col = 0; row = 0;
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(16);
+                        doc.text('Informe de Proyecto (fotos)', left, y);
+                        y += 20;
+                        doc.setFontSize(12);
+                        doc.text(`Proyecto: ${project.nombre || project.id}`, left, y);
+                        y += 20;
+                    }
+                }
+            }
+
+            const fileName = `Proyecto_${(project.nombre || 'sin_nombre').replace(/\s+/g,'_')}_${project.id}.pdf`;
+            doc.save(fileName);
+        }
+
+        function blobToDataURL(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (e) => reject(e);
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        // ===== Guatemala: Departamentos y Municipios =====
+        const GT_MUNICIPIOS = {
+            "Alta Verapaz": ["Cobán","Santa Cruz Verapaz","San Cristóbal Verapaz","Tactic","Tamahú","Tucurú","Panzós","Senahú","San Pedro Carchá","San Juan Chamelco","Lanquín","Santa María Cahabón","Chisec","Fray Bartolomé de las Casas","La Tinta","Raxruhá"],
+            "Baja Verapaz": ["Salamá","San Miguel Chicaj","Rabinal","Cubulco","Granados","Santa Cruz El Chol","San Jerónimo","Purulhá"],
+            "Chimaltenango": ["Chimaltenango","San José Poaquil","San Martín Jilotepeque","San Juan Comalapa","Santa Apolonia","Tecpán Guatemala","Patzún","Patzicía","Santa Cruz Balanyá","Acatenango","Yepocapa","San Andrés Itzapa","Parramos","Zaragoza","El Tejar"],
+            "Chiquimula": ["Chiquimula","San José La Arada","San Juan Ermita","Jocotán","Camotán","Olopa","Esquipulas","Quezaltepeque","Concepción Las Minas","Ipala"],
+            "El Progreso": ["Guastatoya","Morazán","San Agustín Acasaguastlán","San Cristóbal Acasaguastlán","El Jícaro","Sansare","Sanarate","San Antonio La Paz"],
+            "Escuintla": ["Escuintla","Santa Lucía Cotzumalguapa","La Democracia","Siquinalá","Masagua","Tiquisate","La Gomera","Guanagazapa","San José","Iztapa","Palín","San Vicente Pacaya","Nueva Concepción"],
+            "Guatemala": ["Guatemala","Santa Catarina Pinula","San José Pinula","San José del Golfo","Palencia","Chinautla","San Pedro Ayampuc","Mixco","San Pedro Sacatepéquez","San Juan Sacatepéquez","San Raymundo","Chuarrancho","Fraijanes","Amatitlán","Villa Nueva","Villa Canales","San Miguel Petapa"],
+            "Huehuetenango": ["Huehuetenango","Chiantla","Malacatancito","Cuilco","Nentón","San Pedro Necta","Jacaltenango","Soloma","Ixtahuacán","Santa Bárbara","La Libertad","La Democracia","San Miguel Acatán","San Rafael La Independencia","Todos Santos Cuchumatán","San Juan Atitán","Santa Eulalia","San Mateo Ixtatán","Colotenango","San Sebastián Huehuetenango","Tectitán","Concepción Huista","San Juan Ixcoy","San Antonio Huista","San Sebastián Coatán","Barillas","Aguacatán","San Rafael Petzal","San Gaspar Ixchil","Santiago Chimaltenango","Santa Ana Huista"],
+            "Izabal": ["Puerto Barrios","Livingston","El Estor","Morales","Los Amates"],
+            "Jalapa": ["Jalapa","San Pedro Pinula","San Luis Jilotepeque","San Manuel Chaparrón","San Carlos Alzatate","Monjas","Mataquescuintla"],
+            "Jutiapa": ["Jutiapa","El Progreso","Santa Catarina Mita","Agua Blanca","Asunción Mita","Yupiltepeque","Atescatempa","Jerez","El Adelanto","Zapotitlán","Comapa","Jalpatagua","Conguaco","Moyuta","Pasaco","San José Acatempa","Quesada"],
+            "Petén": ["Flores","San José","San Benito","San Andrés","La Libertad","San Francisco","Santa Ana","Dolores","San Luis","Sayaxché","Melchor de Mencos","Poptún"],
+            "Quetzaltenango": ["Quetzaltenango","Salcajá","Olintepeque","San Carlos Sija","Sibilia","Cabricán","Cajolá","San Miguel Sigüilá","Ostuncalco","San Mateo","Concepción Chiquirichapa","San Martín Sacatepéquez","Almolonga","Cantel","Huitán","Zunil","Colomba","San Francisco La Unión","El Palmar","Coatepeque","Génova","Flores Costa Cuca","La Esperanza","Palestina de Los Altos"],
+            "Quiché": ["Santa Cruz del Quiché","Chiché","Chinique","Zacualpa","Chajul","Chichicastenango","Patzité","San Antonio Ilotenango","San Pedro Jocopilas","Cunén","San Juan Cotzal","Joyabaj","Nebaj","San Andrés Sajcabajá","Uspantán","Sacapulas","San Bartolomé Jocotenango","Canillá","Chicamán","Ixcán","Pachalum"],
+            "Retalhuleu": ["Retalhuleu","San Sebastián","Santa Cruz Muluá","San Martín Zapotitlán","San Felipe","San Andrés Villa Seca","Champerico","Nuevo San Carlos","El Asintal"],
+            "Sacatepéquez": ["Antigua Guatemala","Jocotenango","Pastores","Sumpango","Santo Domingo Xenacoj","Santiago Sacatepéquez","San Bartolomé Milpas Altas","San Lucas Sacatepéquez","Santa Lucía Milpas Altas","Magdalena Milpas Altas","Santa María de Jesús","Ciudad Vieja","San Miguel Dueñas","Alotenango","San Antonio Aguas Calientes","Santa Catarina Barahona"],
+            "San Marcos": ["San Marcos","San Pedro Sacatepéquez","San Antonio Sacatepéquez","Comitancillo","San Miguel Ixtahuacán","Concepción Tutuapa","Tacaná","Sibinal","Tajumulco","Tejutla","San Rafael Pie de la Cuesta","Nuevo Progreso","El Tumbador","San José El Rodeo","Malacatán","Catarina","Ayutla","Ocós","San Pablo","El Quetzal","La Reforma","Pajapita","Ixchiguán","San José Ojetenam","San Cristóbal Cucho","Sipacapa","Esquipulas Palo Gordo","Río Blanco","San Lorenzo"],
+            "Santa Rosa": ["Cuilapa","Barberena","Santa Rosa de Lima","Casillas","San Rafael Las Flores","Oratorio","San Juan Tecuaco","Chiquimulilla","Taxisco","Santa María Ixhuatán","Guazacapán","Santa Cruz Naranjo","Pueblo Nuevo Viñas","Nueva Santa Rosa"],
+            "Sololá": ["Sololá","San José Chacayá","Santa María Visitación","Santa Lucía Utatlán","Nahualá","Santa Catarina Ixtahuacán","Santa Clara La Laguna","Concepción","San Andrés Semetabaj","Panajachel","Santa Catarina Palopó","San Antonio Palopó","San Lucas Tolimán","Santa Cruz La Laguna","San Pablo La Laguna","San Marcos La Laguna","San Juan La Laguna","San Pedro La Laguna","Santiago Atitlán"],
+            "Suchitepéquez": ["Mazatenango","Cuyotenango","San Francisco Zapotitlán","San Bernardino","San José El Ídolo","Santo Domingo Suchitepéquez","San Lorenzo","Samayac","San Pablo Jocopilas","San Antonio Suchitepéquez","San Miguel Panán","San Gabriel","Chicacao","Patulul","Santa Bárbara","San Juan Bautista","Santo Tomás La Unión","Zunilito"],
+            "Totonicapán": ["Totonicapán","San Cristóbal Totonicapán","San Francisco El Alto","San Andrés Xecul","Momostenango","Santa María Chiquimula","Santa Lucía La Reforma","San Bartolo Aguas Calientes"],
+            "Zacapa": ["Zacapa","Estanzuela","Río Hondo","Gualán","Teculután","Usumatlán","Cabañas","San Diego","La Unión","Huité"]
+        };
+
+        let gtSelectorsInitialized = false;
+        function ensureGuatemalaSelectors() {
+            if (gtSelectorsInitialized) {
+                // Reset municipio en cada apertura
+                const municipio = document.getElementById('municipio');
+                municipio.innerHTML = '<option value="">Selecciona un departamento primero…</option>';
+                municipio.disabled = true;
+                document.getElementById('departamento').value = '';
+                return;
+            }
+            const dpto = document.getElementById('departamento');
+            const mun = document.getElementById('municipio');
+            // Poblar departamentos
+            Object.keys(GT_MUNICIPIOS).sort().forEach(dep => {
+                const opt = document.createElement('option');
+                opt.value = dep;
+                opt.textContent = dep;
+                dpto.appendChild(opt);
+            });
+            // Evento para actualizar municipios
+            dpto.addEventListener('change', function() {
+                const dep = this.value;
+                mun.innerHTML = '';
+                if (!dep) {
+                    mun.innerHTML = '<option value="">Selecciona un departamento primero…</option>';
+                    mun.disabled = true;
+                    return;
+                }
+                const list = GT_MUNICIPIOS[dep] || [];
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = 'Selecciona…';
+                mun.appendChild(placeholder);
+                list.forEach(nombre => {
+                    const opt = document.createElement('option');
+                    opt.value = nombre;
+                    opt.textContent = nombre;
+                    mun.appendChild(opt);
+                });
+                mun.disabled = false;
+            });
+            gtSelectorsInitialized = true;
+        }
+
+        // ===== Toma de Fotografías =====
+        let mediaStream = null;
+        let capturedPhotos = []; // { url, blob, createdAt, projectId }
+
+        function openPhotosModal() {
+            const modal = document.getElementById('photosModal');
+            const alert = document.getElementById('photosAlert');
+            alert.classList.remove('show');
+            alert.textContent = '';
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+
+            populateProjectsSelect();
+            enumerateCameras();
+            // En móviles, preferir trasera por defecto
+            const facingSel = document.getElementById('facingSelect');
+            if (isMobileDevice()) facingSel.value = 'environment';
+            // Intentar iniciar cámara con valores por defecto
+            startCameraFromUI();
+
+            // Preparar descarga última
+            const btnDownloadLast = document.getElementById('btnDownloadLast');
+            if (btnDownloadLast) {
+                btnDownloadLast.onclick = () => {
+                    const last = capturedPhotos[capturedPhotos.length - 1];
+                    if (!last) return;
+                    downloadBlob(last.blob, buildPhotoFilename(last.projectId));
+                };
+            }
+        }
+
+        function closePhotosModal() {
+            const modal = document.getElementById('photosModal');
+            stopCamera();
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Cerrar modal de fotos al hacer clic fuera del contenido
+        document.getElementById('photosModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePhotosModal();
+            }
+        });
+
+        function uiEnableCameraControls(running) {
+            document.getElementById('btnCapture').disabled = !running;
+            document.getElementById('btnStopCamera').disabled = !running;
+            document.getElementById('btnStartCamera').disabled = running;
+            document.getElementById('cameraSelect').disabled = !running && !document.getElementById('cameraSelect').options.length;
+        }
+
+        function showPhotosError(msg) {
+            const alert = document.getElementById('photosAlert');
+            alert.textContent = msg;
+            alert.classList.add('show');
+            alert.classList.add('alert-danger');
+        }
+
+        function clearPhotosError() {
+            const alert = document.getElementById('photosAlert');
+            alert.textContent = '';
+            alert.classList.remove('show');
+        }
+
+        function getSelectedResolution() {
+            const val = document.getElementById('resolutionSelect').value || '1280x720';
+            const [w, h] = val.split('x').map(n => parseInt(n, 10));
+            return { width: w, height: h };
+        }
+
+        function isMobileDevice() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            return /Android|iPhone|iPad|iPod/i.test(ua);
+        }
+
+        function getFacingPreference() {
+            return document.getElementById('facingSelect')?.value || 'auto';
+        }
+
+        async function startCameraFromUI() {
+            clearPhotosError();
+            const deviceId = document.getElementById('cameraSelect')?.value || undefined;
+            const { width, height } = getSelectedResolution();
+            const facing = getFacingPreference();
+            let video = null;
+            if (deviceId) {
+                video = { deviceId: { exact: deviceId }, width: { ideal: width }, height: { ideal: height } };
+            } else {
+                video = { width: { ideal: width }, height: { ideal: height } };
+                if (facing !== 'auto') video.facingMode = { ideal: facing };
+                else if (isMobileDevice()) video.facingMode = { ideal: 'environment' };
+            }
+            const constraints = { audio: false, video };
+            await startCamera(constraints);
+        }
+
+        async function startCamera(constraints) {
+            try {
+                stopCamera();
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showPhotosError('Tu navegador no permite acceso a la cámara. Prueba en Chrome/Edge/Firefox y abre el archivo desde http(s).');
+                    return;
+                }
+                mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+                const video = document.getElementById('photoVideo');
+                video.srcObject = mediaStream;
+                await video.play();
+                uiEnableCameraControls(true);
+                // Actualizar lista de cámaras tras permiso
+                enumerateCameras();
+            } catch (err) {
+                console.error('No se pudo iniciar la cámara:', err);
+                // Intento de fallback si facingMode falló
+                try {
+                    const vid = constraints?.video || {};
+                    const facingMode = vid?.facingMode?.exact || vid?.facingMode?.ideal || null;
+                    if (facingMode === 'environment') {
+                        const fallback = { audio: false, video: { ...vid } };
+                        delete fallback.video.facingMode;
+                        fallback.video.facingMode = { ideal: 'user' };
+                        mediaStream = await navigator.mediaDevices.getUserMedia(fallback);
+                        const videoEl = document.getElementById('photoVideo');
+                        videoEl.srcObject = mediaStream;
+                        await videoEl.play();
+                        uiEnableCameraControls(true);
+                        enumerateCameras();
+                        return;
+                    }
+                } catch (e2) {
+                    console.warn('Fallback a frontal falló:', e2);
+                }
+                const isInsecure = location.protocol !== 'https:' && location.protocol !== 'http:';
+                let msg = 'No se pudo iniciar la cámara. ';
+                if (isInsecure) msg += 'Consejo: abre este archivo con un servidor local (http://localhost) o en https para permitir cámara.';
+                showPhotosError(msg);
+                uiEnableCameraControls(false);
+            }
+        }
+
+        function stopCamera() {
+            try {
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach(t => t.stop());
+                }
+            } catch {}
+            mediaStream = null;
+            uiEnableCameraControls(false);
+        }
+
+        async function enumerateCameras() {
+            try {
+                if (!navigator.mediaDevices?.enumerateDevices) return;
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(d => d.kind === 'videoinput');
+                const sel = document.getElementById('cameraSelect');
+                const prevValue = sel.value;
+                sel.innerHTML = '';
+                if (videoInputs.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Sin cámaras';
+                    sel.appendChild(opt);
+                    sel.disabled = true;
+                    return;
+                }
+                videoInputs.forEach((d, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = d.deviceId;
+                    opt.textContent = d.label || `Cámara ${idx+1}`;
+                    sel.appendChild(opt);
+                });
+                sel.disabled = false;
+                // Mantener selección si es posible
+                const exists = Array.from(sel.options).some(o => o.value === prevValue);
+                if (exists) {
+                    sel.value = prevValue;
+                } else {
+                    // Si el usuario prefiere trasera, intentar auto-seleccionar una que parezca trasera
+                    const facing = getFacingPreference();
+                    if (facing === 'environment') {
+                        const backOpt = Array.from(sel.options).find(o => /back|rear|environment|trase|atr[aá]s/i.test(o.textContent || ''));
+                        if (backOpt) sel.value = backOpt.value;
+                    }
+                }
+            } catch (e) {
+                console.warn('enumerateDevices falló', e);
+            }
+        }
+
+        async function switchCamera(deviceId) {
+            if (!deviceId) return;
+            const { width, height } = getSelectedResolution();
+            await startCamera({ audio: false, video: { deviceId: { exact: deviceId }, width: { ideal: width }, height: { ideal: height } } });
+        }
+
+        function buildPhotoFilename(projectId) {
+            const ts = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const nameDate = `${ts.getFullYear()}-${pad(ts.getMonth()+1)}-${pad(ts.getDate())}_${pad(ts.getHours())}-${pad(ts.getMinutes())}-${pad(ts.getSeconds())}`;
+            const proj = projectId ? String(projectId).replace(/\s+/g,'_').slice(0,24) : 'foto';
+            return `${proj}_${nameDate}.jpg`;
+        }
+
+        function capturePhoto() {
+            clearPhotosError();
+            const video = document.getElementById('photoVideo');
+            if (!mediaStream || !video.videoWidth) {
+                showPhotosError('La cámara no está activa. Iníciala para capturar.');
+                return;
+            }
+            const { width, height } = getSelectedResolution();
+            const canvas = document.getElementById('photoCanvas');
+            // Dimensionar a la resolución seleccionada, respetando proporción del video
+            const vw = video.videoWidth;
+            const vh = video.videoHeight;
+            let cw = width, ch = Math.round((vh/vw) * width);
+            if (ch > height) { ch = height; cw = Math.round((vw/vh) * height); }
+            canvas.width = cw;
+            canvas.height = ch;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, cw, ch);
+            const quality = parseFloat(document.getElementById('qualityRange').value || '0.85');
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                const url = URL.createObjectURL(blob);
+                const projectId = document.getElementById('photoProjectSelect').value || '';
+                const item = { url, blob, createdAt: new Date().toISOString(), projectId };
+                capturedPhotos.push(item);
+                appendPhotoToGallery(item);
+                document.getElementById('photosCount').textContent = String(capturedPhotos.length);
+                document.getElementById('lastPhotoActions').classList.remove('d-none');
+                // Persistir en IndexedDB si hay proyecto seleccionado
+                if (projectId) {
+                    await savePhotoToDB(projectId, blob);
+                }
+            }, 'image/jpeg', quality);
+        }
+
+        function appendPhotoToGallery(item) {
+            const gallery = document.getElementById('photosGallery');
+            const div = document.createElement('div');
+            div.className = 'photo-item';
+            div.innerHTML = `
+                <img src="${item.url}" alt="Foto capturada">
+                <div class="photo-actions">
+                    <button type="button" title="Descargar"><i class="fas fa-download"></i></button>
+                    <button type="button" title="Eliminar"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            const [btnDownload, btnDelete] = div.querySelectorAll('button');
+            btnDownload.onclick = () => downloadBlob(item.blob, buildPhotoFilename(item.projectId));
+            btnDelete.onclick = () => {
+                // Eliminar del array y UI
+                capturedPhotos = capturedPhotos.filter(p => p !== item);
+                URL.revokeObjectURL(item.url);
+                div.remove();
+                document.getElementById('photosCount').textContent = String(capturedPhotos.length);
+                if (capturedPhotos.length === 0) document.getElementById('lastPhotoActions').classList.add('d-none');
+            };
+            gallery.prepend(div);
+        }
+
+        function downloadBlob(blob, filename) {
+            const a = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function clearSessionGallery() {
+            capturedPhotos.forEach(p => URL.revokeObjectURL(p.url));
+            capturedPhotos = [];
+            document.getElementById('photosGallery').innerHTML = '';
+            document.getElementById('photosCount').textContent = '0';
+            document.getElementById('lastPhotoActions').classList.add('d-none');
+        }
+
+        function populateProjectsSelect() {
+            const sel = document.getElementById('photoProjectSelect');
+            if (!sel) return;
+            const projects = getStoredProjects();
+            const current = sel.value;
+            sel.innerHTML = '<option value="">Sin asociar</option>';
+            projects.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = p.nombre || p.id;
+                sel.appendChild(opt);
+            });
+            // mantener valor si existe
+            if (current && projects.some(p => p.id === current)) sel.value = current;
+        }
+
+        // ===== Registrar Medidas =====
+        let measureMap = null;
+        let measureMarkersLayer = null;
+        let measurePolygonLayer = null;
+    let measureMapClickBound = false;
+    let coordInputListenerBound = false;
+
+        function openMeasuresModal() {
+            const modal = document.getElementById('measuresModal');
+            const alert = document.getElementById('measureAlert');
+            alert.classList.remove('show');
+            alert.textContent = '';
+            // Reset formulario
+            const form = document.getElementById('measureForm');
+            form.reset();
+            Array.from(form.elements).forEach(el => el.classList && el.classList.remove('is-invalid','is-valid'));
+
+            populateProjectsSelectById('measureProjectSelect');
+
+            // Preparar lista dinámica de coordenadas
+            const container = document.getElementById('coordsContainer');
+            container.innerHTML = '';
+            // Agregar 3 puntos por defecto para facilitar el polígono
+            for (let i = 0; i < 3; i++) addCoordRow();
+            updateDrawButtonsState();
+
+            // Preparar mapa
+            setTimeout(() => {
+                ensureMeasureMap();
+                clearMeasureMap();
+                bindMeasureMapClick();
+            }, 0);
+
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMeasuresModal() {
+            const modal = document.getElementById('measuresModal');
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Cerrar modal de medidas al hacer clic fuera del contenido
+        document.getElementById('measuresModal').addEventListener('click', function(e) {
+            if (e.target === this) closeMeasuresModal();
+        });
+
+        function populateProjectsSelectById(selectId) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            const projects = getStoredProjects();
+            const current = sel.value;
+            sel.innerHTML = '<option value="">Selecciona…</option>';
+            projects.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = p.nombre || p.id;
+                sel.appendChild(opt);
+            });
+            if (current && projects.some(p => p.id === current)) sel.value = current;
+        }
+
+        // ===== IndexedDB para fotos (persistencia) =====
+        let photoDB = null;
+        function initPhotoDB() {
+            return new Promise((resolve, reject) => {
+                if (photoDB) return resolve(photoDB);
+                const request = indexedDB.open('LT_PhotosDB', 1);
+                request.onupgradeneeded = (ev) => {
+                    const db = ev.target.result;
+                    const store = db.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+                    store.createIndex('projectId', 'projectId', { unique: false });
+                    store.createIndex('createdAt', 'createdAt', { unique: false });
+                };
+                request.onsuccess = (ev) => { photoDB = ev.target.result; resolve(photoDB); };
+                request.onerror = (ev) => { console.error('IndexedDB error:', ev.target.error); reject(ev.target.error); };
+            });
+        }
+
+        async function savePhotoToDB(projectId, blob) {
+            try {
+                const db = await initPhotoDB();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(['photos'], 'readwrite');
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = (e) => reject(e);
+                    const store = tx.objectStore('photos');
+                    store.add({ projectId, blob, createdAt: new Date().toISOString() });
+                });
+            } catch (e) {
+                console.warn('No se pudo guardar la foto en DB:', e);
+                return false;
+            }
+        }
+
+        async function getPhotosByProject(projectId) {
+            try {
+                const db = await initPhotoDB();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(['photos'], 'readonly');
+                    const store = tx.objectStore('photos');
+                    const index = store.index('projectId');
+                    const req = index.getAll(IDBKeyRange.only(projectId));
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = (e) => reject(e);
+                });
+            } catch (e) {
+                console.warn('No se pudieron leer fotos de DB:', e);
+                return [];
+            }
+        }
+
+        function showMeasureError(msg) {
+            const alert = document.getElementById('measureAlert');
+            alert.textContent = msg;
+            alert.classList.add('show');
+            alert.classList.remove('alert-success');
+            alert.classList.add('alert-danger');
+        }
+
+        function showMeasureSuccess(msg) {
+            const alert = document.getElementById('measureAlert');
+            alert.textContent = msg;
+            alert.classList.add('show');
+            alert.classList.remove('alert-danger');
+            alert.classList.add('alert-success');
+        }
+
+        function clearMeasureForm() {
+            const form = document.getElementById('measureForm');
+            if (!form) return;
+            form.reset();
+            Array.from(form.elements).forEach(el => el.classList && el.classList.remove('is-invalid','is-valid'));
+        }
+
+        function parseCoordString(str) {
+            if (!str) return null;
+            const s = String(str).trim().replace(/\s+/g, ' ');
+            if (!s) return null;
+            // aceptar "lat, lon" o "lat lon"
+            const parts = s.includes(',') ? s.split(',') : s.split(' ');
+            if (parts.length < 2) return null;
+            const lat = parseFloat(parts[0]);
+            const lon = parseFloat(parts[1]);
+            if (!isFinite(lat) || !isFinite(lon)) return null;
+            if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+            return { lat, lon };
+        }
+
+        function saveMeasurementToStorage(measure) {
+            try {
+                const key = 'mediciones';
+                const current = JSON.parse(localStorage.getItem(key) || '[]');
+                current.push(measure);
+                localStorage.setItem(key, JSON.stringify(current));
+                return true;
+            } catch (e) {
+                console.error('Error guardando medición:', e);
+                return false;
+            }
+        }
+
+        function getStoredMeasurements() {
+            try { return JSON.parse(localStorage.getItem('mediciones') || '[]'); }
+            catch { return []; }
+        }
+
+        // Enviar formulario de medidas
+        document.getElementById('measureForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const projectId = document.getElementById('measureProjectSelect').value;
+            if (!projectId) {
+                document.getElementById('measureProjectSelect').classList.add('is-invalid');
+                showMeasureError('Selecciona un proyecto.');
+                return;
+            }
+            const { coords, anyInvalid } = collectCoordsFromUI();
+            if (anyInvalid) {
+                showMeasureError('Revisa las coordenadas inválidas. Usa el formato "lat, lon".');
+                return;
+            }
+            if (coords.length === 0) {
+                showMeasureError('Ingresa al menos una coordenada o usa el botón GPS.');
+                return;
+            }
+            const measure = {
+                id: `MEAS-${Date.now()}`,
+                projectId,
+                coords,
+                createdAt: new Date().toISOString()
+            };
+            const ok = saveMeasurementToStorage(measure);
+            if (ok) {
+                showMeasureSuccess('Medición guardada correctamente.');
+                setTimeout(() => closeMeasuresModal(), 1000);
+            } else {
+                showMeasureError('No se pudo guardar la medición. Inténtalo nuevamente.');
+            }
+        });
+
+        // Capturar lat/lon usando geolocalización
+        function captureGPSFor(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!('geolocation' in navigator)) {
+                showMeasureError('Geolocalización no disponible en este navegador.');
+                return;
+            }
+            const prevHtml = btnEl ? btnEl.innerHTML : '';
+            if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '<span class="spinner-border spinner-border-sm"></span>'; }
+            const opts = { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 };
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    const val = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+                    input.value = val;
+                    input.classList.add('is-valid');
+                    clearMeasureError();
+                    if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = prevHtml; }
+                },
+                (err) => {
+                    console.warn('GPS error', err);
+                    let msg = 'No se pudo obtener la ubicación.';
+                    if (err.code === 1) msg = 'Permiso de ubicación denegado.';
+                    else if (err.code === 2) msg = 'Posición no disponible.';
+                    else if (err.code === 3) msg = 'Tiempo de espera agotado al obtener ubicación.';
+                    showMeasureError(msg + ' Sugerencia: usa GPS del dispositivo y contexto seguro (https o localhost).');
+                    if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = prevHtml; }
+                },
+                opts
+            );
+        }
+
+        function clearMeasureError() {
+            const alert = document.getElementById('measureAlert');
+            alert.textContent = '';
+            alert.classList.remove('show');
+        }
+
+        function ensureMeasureMap() {
+            if (typeof L === 'undefined') {
+                showMeasureError('No se pudo cargar el mapa (Leaflet no disponible). Revisa tu conexión.');
+                return null;
+            }
+            if (!measureMap) {
+                measureMap = L.map('measureMap');
+                const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(measureMap);
+                // Centrar en Guatemala
+                measureMap.setView([14.6407, -90.5133], 7);
+                measureMarkersLayer = L.layerGroup().addTo(measureMap);
+            }
+            // Workaround por si el modal cambia tamaño
+            setTimeout(() => measureMap.invalidateSize(), 50);
+            return measureMap;
+        }
+
+        function bindMeasureMapClick() {
+            if (!measureMap || measureMapClickBound) return;
+            measureMap.on('click', (e) => {
+                onMeasureMapClick(e.latlng);
+            });
+            measureMapClickBound = true;
+            // Bind input changes once
+            if (!coordInputListenerBound) {
+                const container = document.getElementById('coordsContainer');
+                container.addEventListener('input', function(ev) {
+                    if (ev.target.classList.contains('coord-input')) {
+                        updateDrawButtonsState();
+                        renderPreviewMarkers();
+                    }
+                });
+                coordInputListenerBound = true;
+            }
+        }
+
+        function formatLatLng(lat, lon) {
+            const f6 = (n) => Number(n).toFixed(6);
+            return `${f6(lat)}, ${f6(lon)}`;
+        }
+
+        function getNextEmptyCoordInput() {
+            const inputs = Array.from(document.querySelectorAll('#coordsContainer .coord-input'));
+            return inputs.find(inp => (inp.value || '').trim() === '') || null;
+        }
+
+        function onMeasureMapClick(latlng) {
+            const container = document.getElementById('coordsContainer');
+            let input = getNextEmptyCoordInput();
+            if (!input) {
+                // Si hay menos de 10, crear una nueva fila
+                const count = container.querySelectorAll('.coord-row').length;
+                if (count < 10) {
+                    addCoordRow();
+                    input = getNextEmptyCoordInput();
+                }
+            }
+            if (!input) {
+                showMeasureError('Ya tienes 10 puntos. Elimina uno o edítalo para continuar.');
+                return;
+            }
+            input.value = formatLatLng(latlng.lat, latlng.lng);
+            input.classList.add('is-valid');
+            clearMeasureError();
+            renderPreviewMarkers();
+            updateDrawButtonsState();
+        }
+
+        function clearMeasureMap() {
+            if (!measureMap) return;
+            if (measureMarkersLayer) measureMarkersLayer.clearLayers();
+            if (measurePolygonLayer) { measureMap.removeLayer(measurePolygonLayer); measurePolygonLayer = null; }
+            document.getElementById('btnClearMap').disabled = true;
+        }
+
+        function renderPreviewMarkers() {
+            if (!measureMap || !measureMarkersLayer) return;
+            measureMarkersLayer.clearLayers();
+            const { coords } = collectCoordsFromUI();
+            coords.forEach((c, i) => {
+                L.marker([c.lat, c.lon], { title: c.label }).addTo(measureMarkersLayer).bindTooltip(c.label, { permanent: true, offset: [10,0] });
+            });
+            document.getElementById('btnClearMap').disabled = coords.length === 0 && !measurePolygonLayer;
+        }
+
+        function addCoordRow() {
+            const container = document.getElementById('coordsContainer');
+            const existing = container.querySelectorAll('.coord-row').length;
+            if (existing >= 10) return;
+            const idx = existing + 1;
+            const row = document.createElement('div');
+            row.className = 'coord-row mb-2';
+            row.innerHTML = `
+                <label class="form-label mb-1">Punto ${idx}</label>
+                <div class="input-group">
+                    <input id="coord-${idx}" type="text" class="form-control coord-input" placeholder="lat, lon">
+                    <button type="button" class="btn btn-outline-secondary" onclick="captureGPSFor('coord-${idx}', this)"><i class="fas fa-location-crosshairs"></i> GPS</button>
+                    <button type="button" class="btn btn-outline-danger" title="Eliminar" onclick="removeCoordRow(this)"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            container.appendChild(row);
+            refreshAddPointState();
+            updateDrawButtonsState();
+        }
+
+        function removeCoordRow(btn) {
+            const row = btn.closest('.coord-row');
+            if (!row) return;
+            row.remove();
+            // Re-index labels and ids
+            const rows = Array.from(document.querySelectorAll('#coordsContainer .coord-row'));
+            rows.forEach((r, i) => {
+                const label = r.querySelector('label');
+                const input = r.querySelector('input');
+                const gpsBtn = r.querySelector('button.btn-outline-secondary');
+                const idx = i + 1;
+                label.textContent = `Punto ${idx}`;
+                input.id = `coord-${idx}`;
+                gpsBtn.setAttribute('onclick', `captureGPSFor('coord-${idx}', this)`);
+            });
+            refreshAddPointState();
+            updateDrawButtonsState();
+        }
+
+        function refreshAddPointState() {
+            const container = document.getElementById('coordsContainer');
+            const count = container.querySelectorAll('.coord-row').length;
+            const btnAdd = document.getElementById('btnAddPoint');
+            btnAdd.disabled = count >= 10;
+        }
+
+        function collectCoordsFromUI() {
+            const inputs = Array.from(document.querySelectorAll('#coordsContainer .coord-input'));
+            const coords = [];
+            let anyInvalid = false;
+            inputs.forEach((input, idx) => {
+                const val = input.value.trim();
+                if (!val) { input.classList.remove('is-invalid','is-valid'); return; }
+                const parsed = parseCoordString(val);
+                if (!parsed) { input.classList.add('is-invalid'); anyInvalid = true; }
+                else { input.classList.remove('is-invalid'); input.classList.add('is-valid'); coords.push({ label: `P${idx+1}`, lat: parsed.lat, lon: parsed.lon, raw: val }); }
+            });
+            return { coords, anyInvalid };
+        }
+
+        function updateDrawButtonsState() {
+            const { coords } = collectCoordsFromUI();
+            const canDraw = coords.length >= 3;
+            document.getElementById('btnDrawPolygon').disabled = !canDraw;
+        }
+
+        function drawPolygon() {
+            const map = ensureMeasureMap();
+            if (!map) return;
+            const { coords, anyInvalid } = collectCoordsFromUI();
+            if (anyInvalid) { showMeasureError('Corrige las coordenadas inválidas antes de dibujar.'); return; }
+            if (coords.length < 3) { showMeasureError('Se necesitan al menos 3 puntos para dibujar un polígono.'); return; }
+            clearMeasureError();
+
+            // Limpiar solo polígono, pero recrear marcadores y polígono con orden
+            if (measurePolygonLayer) { measureMap.removeLayer(measurePolygonLayer); measurePolygonLayer = null; }
+            if (measureMarkersLayer) measureMarkersLayer.clearLayers();
+            const latlngs = coords.map(c => [c.lat, c.lon]);
+            // Añadir marcadores
+            latlngs.forEach((ll, i) => {
+                L.marker(ll, { title: coords[i].label }).addTo(measureMarkersLayer).bindTooltip(coords[i].label, { permanent: true, offset: [10,0] });
+            });
+            // Dibujar polígono
+            measurePolygonLayer = L.polygon(latlngs, { color: '#1976d2', weight: 2, fillOpacity: 0.2 }).addTo(measureMap);
+            // Enfocar
+            try { measureMap.fitBounds(measurePolygonLayer.getBounds(), { padding: [20,20] }); } catch {}
+            document.getElementById('btnClearMap').disabled = false;
+        }
+    </script>
+</body>
+</html>
